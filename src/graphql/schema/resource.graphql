@@ -1,0 +1,14 @@
+type Resource {
+  id: ID!
+  name: String!
+  capacity: Int!
+  createdAt: DateTime!
+
+  """Bookings for this resource, paginated and ordered by startTime."""
+  bookings(status: BookingStatus, first: Int = 20, after: String): BookingConnection!
+}
+
+input CreateResourceInput {
+  name: String!
+  capacity: Int!
+}

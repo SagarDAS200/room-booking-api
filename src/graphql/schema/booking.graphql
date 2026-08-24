@@ -1,0 +1,43 @@
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+type Booking {
+  id: ID!
+  resource: Resource!
+  title: String!
+  startTime: DateTime!
+  endTime: DateTime!
+  status: BookingStatus!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type BookingEdge {
+  cursor: String!
+  node: Booking!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type BookingConnection {
+  edges: [BookingEdge!]!
+  pageInfo: PageInfo!
+}
+
+input CreateBookingInput {
+  resourceId: ID!
+  title: String!
+  startTime: DateTime!
+  endTime: DateTime!
+}
+
+input RescheduleBookingInput {
+  bookingId: ID!
+  startTime: DateTime!
+  endTime: DateTime!
+}

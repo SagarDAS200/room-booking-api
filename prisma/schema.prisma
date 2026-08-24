@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Resource {
+  id        String   @id @default(uuid())
+  name      String
+  capacity  Int
+  createdAt DateTime @default(now())
+
+  bookings Booking[]
+
+  @@index([name])
+}
+
+model Booking {
+  id         String        @id @default(uuid())
+  resourceId String
+  resource   Resource      @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  title     String
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(CONFIRMED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Supports: "bookings for resource X ordered by startTime" (listing + cursor pagination)
+  @@index([resourceId, startTime])
+  // Supports: availability checks that only care about CONFIRMED bookings
+  @@index([resourceId, status, startTime])
+}

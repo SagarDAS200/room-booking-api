@@ -1,0 +1,51 @@
+scalar DateTime
+
+type Query {
+  """All resources (rooms, desks, projectors, etc.)."""
+  resources: [Resource!]!
+
+  """A single resource by id, or null if it doesn't exist."""
+  resource(id: ID!): Resource
+
+  """
+  Filtered, paginated list of bookings across all resources (or scoped to
+  one resource). Ordered by startTime ascending.
+  """
+  bookings(
+    resourceId: ID
+    status: BookingStatus
+    from: DateTime
+    to: DateTime
+    first: Int = 20
+    after: String
+  ): BookingConnection!
+
+  """
+  Whether a resource is free for the given half-open interval
+  [startTime, endTime) — i.e. no CONFIRMED booking overlaps it.
+  """
+  isResourceAvailable(resourceId: ID!, startTime: DateTime!, endTime: DateTime!): Boolean!
+}
+
+type Mutation {
+  createResource(input: CreateResourceInput!): Resource!
+
+  """
+  Creates a CONFIRMED booking. Fails with a BOOKING_CONFLICT error if the
+  requested [startTime, endTime) overlaps an existing CONFIRMED booking
+  for the same resource.
+  """
+  createBooking(input: CreateBookingInput!): Booking!
+
+  """
+  Moves an existing (non-cancelled) booking to a new time range, re-running
+  the same overlap check while excluding the booking being moved.
+  """
+  rescheduleBooking(input: RescheduleBookingInput!): Booking!
+
+  """Marks a booking CANCELLED, freeing its time slot for reuse."""
+  cancelBooking(id: ID!): Booking!
+
+  """Permanently deletes a booking record."""
+  deleteBooking(id: ID!): Booking!
+}
